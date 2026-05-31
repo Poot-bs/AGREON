@@ -1,0 +1,136 @@
+// ========================================
+// AGREON — Mock Fields Data (Meknès Region)
+// ========================================
+import type { Field } from '@/types';
+import { apiClient } from '../apiClient';
+
+// Base coordinates around Meknès agricultural region: 33.8935, -5.5364
+export const mockFieldsData: Field[] = [
+  {
+    id: 'f1',
+    name: 'North Wheat Field',
+    cropType: 'Wheat',
+    area: 12.5,
+    areaUnit: 'hectares',
+    location: { lat: 33.8950, lng: -5.5380 },
+    polygon: [
+      [33.8965, -5.5400],
+      [33.8965, -5.5360],
+      [33.8935, -5.5360],
+      [33.8935, -5.5400],
+    ],
+    healthScore: 92,
+    status: 'healthy',
+    soilMoisture: 68.4,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2025-09-01T00:00:00Z',
+    notes: 'Primary wheat production field. Excellent soil quality.',
+  },
+  {
+    id: 'f2',
+    name: 'East Olive Grove',
+    cropType: 'Olives',
+    area: 8.3,
+    areaUnit: 'hectares',
+    location: { lat: 33.8940, lng: -5.5330 },
+    polygon: [
+      [33.8955, -5.5350],
+      [33.8955, -5.5310],
+      [33.8925, -5.5310],
+      [33.8925, -5.5350],
+    ],
+    healthScore: 78,
+    status: 'warning',
+    soilMoisture: 42.1,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2025-08-15T00:00:00Z',
+    notes: 'Needs additional irrigation. Some leaf discoloration detected.',
+  },
+  {
+    id: 'f3',
+    name: 'South Tomato Greenhouse',
+    cropType: 'Tomatoes',
+    area: 2.1,
+    areaUnit: 'hectares',
+    location: { lat: 33.8910, lng: -5.5375 },
+    polygon: [
+      [33.8920, -5.5390],
+      [33.8920, -5.5360],
+      [33.8900, -5.5360],
+      [33.8900, -5.5390],
+    ],
+    healthScore: 95,
+    status: 'healthy',
+    soilMoisture: 75.8,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2025-10-01T00:00:00Z',
+    notes: 'Controlled greenhouse environment. Smart irrigation active.',
+  },
+  {
+    id: 'f4',
+    name: 'West Citrus Orchard',
+    cropType: 'Oranges',
+    area: 15.0,
+    areaUnit: 'hectares',
+    location: { lat: 33.8930, lng: -5.5425 },
+    polygon: [
+      [33.8950, -5.5450],
+      [33.8950, -5.5400],
+      [33.8910, -5.5400],
+      [33.8910, -5.5450],
+    ],
+    healthScore: 45,
+    status: 'critical',
+    soilMoisture: 22.3,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2025-07-20T00:00:00Z',
+    notes: 'Critical: Citrus greening disease detected. Immediate action required.',
+  },
+  {
+    id: 'f5',
+    name: 'Central Herb Garden',
+    cropType: 'Herbs',
+    area: 0.8,
+    areaUnit: 'hectares',
+    location: { lat: 33.8925, lng: -5.5360 },
+    polygon: [
+      [33.8930, -5.5365],
+      [33.8930, -5.5355],
+      [33.8920, -5.5355],
+      [33.8920, -5.5365],
+    ],
+    healthScore: 88,
+    status: 'healthy',
+    soilMoisture: 62.5,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2026-01-10T00:00:00Z',
+    notes: 'Basil, mint, rosemary, thyme. Organic cultivation.',
+  },
+  {
+    id: 'f6',
+    name: 'Vineyard Slope',
+    cropType: 'Grapes',
+    area: 6.2,
+    areaUnit: 'hectares',
+    location: { lat: 33.8900, lng: -5.5330 },
+    polygon: [
+      [33.8915, -5.5350],
+      [33.8915, -5.5310],
+      [33.8885, -5.5310],
+      [33.8885, -5.5350],
+    ],
+    healthScore: 71,
+    status: 'warning',
+    soilMoisture: 38.7,
+    lastUpdated: new Date().toISOString(),
+    createdAt: '2025-11-05T00:00:00Z',
+    notes: 'Table grapes variety. Monitor for powdery mildew.',
+  },
+];
+
+export const fieldService = {
+  getFields: () => apiClient.get(mockFieldsData, 600),
+  getField: (id: string) => apiClient.get(mockFieldsData.find(f => f.id === id), 400),
+};
+
+export const mockFields = mockFieldsData;

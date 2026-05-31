@@ -1,0 +1,1066 @@
+/* ========================================
+   AGREON Irrigation Page
+   Smart Water Management Control Center
+   ======================================== */
+
+.irrigation-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-bottom: 32px;
+  animation: cmd-fade-in 0.5s ease;
+}
+
+/* ---- Hero ---- */
+.irrigation-hero {
+  position: relative;
+  border-radius: 20px;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.12) 0%, rgba(16, 185, 129, 0.06) 40%, rgba(255, 255, 255, 0.92) 70%);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 20px 48px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.dark .irrigation-hero {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, rgba(16, 185, 129, 0.08) 40%, rgba(10, 15, 13, 0.98) 70%);
+  border-color: rgba(6, 182, 212, 0.2);
+  box-shadow: 0 0 40px rgba(6, 182, 212, 0.08);
+}
+
+.irrigation-hero__glow {
+  position: absolute;
+  top: -30%;
+  right: -5%;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.15), transparent 70%);
+  pointer-events: none;
+}
+
+.irrigation-hero__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .irrigation-hero__grid {
+    grid-template-columns: 1fr 280px;
+    align-items: start;
+  }
+}
+
+.irrigation-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0891b2;
+  margin-bottom: 10px;
+}
+
+.irrigation-hero__title {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--shell-text, #0f172a);
+  line-height: 1.15;
+}
+
+.irrigation-hero__title span {
+  background: linear-gradient(135deg, #0891b2, #10b981);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .irrigation-hero__title {
+  color: #f8fafc;
+}
+
+.irrigation-hero__farm {
+  font-size: 14px;
+  color: var(--shell-muted, #64748b);
+  margin-top: 6px;
+}
+
+.irrigation-hero__summary {
+  margin-top: 16px;
+  padding-left: 14px;
+  border-left: 3px solid rgba(6, 182, 212, 0.45);
+}
+
+.irrigation-hero__summary p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--shell-text, #0f172a);
+  margin-bottom: 8px;
+}
+
+.dark .irrigation-hero__summary p {
+  color: #e2e8f0;
+}
+
+.irrigation-hero__summary ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.irrigation-hero__summary li {
+  font-size: 13px;
+  color: var(--shell-muted, #64748b);
+  padding-left: 12px;
+  position: relative;
+}
+
+.irrigation-hero__summary li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: #06b6d4;
+  font-weight: 700;
+}
+
+.irrigation-hero__stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.irrigation-hero__stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.dark .irrigation-hero__stat {
+  background: rgba(15, 23, 42, 0.5);
+  border-color: rgba(248, 250, 252, 0.06);
+}
+
+.irrigation-hero__stat svg {
+  color: #0891b2;
+  flex-shrink: 0;
+}
+
+.irrigation-hero__stat-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-hero__stat-value {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--shell-text, #0f172a);
+  letter-spacing: -0.02em;
+}
+
+.dark .irrigation-hero__stat-value {
+  color: #f8fafc;
+}
+
+.irrigation-hero__efficiency {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.2);
+}
+
+.irrigation-hero__efficiency-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0891b2;
+  margin-bottom: 8px;
+}
+
+.irrigation-hero__efficiency-top strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.irrigation-hero__efficiency-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.15);
+  overflow: hidden;
+}
+
+.irrigation-hero__efficiency-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0891b2, #22d3ee);
+}
+
+.irrigation-hero__efficiency-label {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--shell-muted, #64748b);
+}
+
+/* ---- Toolbar ---- */
+.irrigation-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .irrigation-toolbar {
+  background: rgba(15, 23, 42, 0.6);
+  border-color: rgba(248, 250, 252, 0.08);
+}
+
+@media (min-width: 768px) {
+  .irrigation-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.irrigation-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-toolbar__select {
+  min-width: 150px;
+}
+
+.irrigation-toolbar__hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--shell-muted, #64748b);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(6, 182, 212, 0.08);
+}
+
+.irrigation-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---- Sections ---- */
+.irrigation-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.irrigation-section__title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-section__title {
+  color: #f8fafc;
+}
+
+.irrigation-section__desc {
+  font-size: 13px;
+  color: var(--shell-muted, #64748b);
+  margin-top: 4px;
+}
+
+.irrigation-section__link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0891b2;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.irrigation-section__link:hover {
+  color: #06b6d4;
+}
+
+/* ---- Metrics ---- */
+.irrigation-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .irrigation-metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .irrigation-metrics {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.irrigation-metric {
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.dark .irrigation-metric {
+  background: rgba(15, 23, 42, 0.5);
+  border-color: rgba(248, 250, 252, 0.06);
+}
+
+.irrigation-metric:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 182, 212, 0.3);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.irrigation-metric__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.irrigation-metric__label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-metric__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 182, 212, 0.12);
+  color: #0891b2;
+}
+
+.irrigation-metric__value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--shell-text, #0f172a);
+  line-height: 1.1;
+}
+
+.dark .irrigation-metric__value {
+  color: #f8fafc;
+}
+
+.irrigation-metric__delta {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.irrigation-metric__delta--up { color: #059669; }
+.irrigation-metric__delta--down { color: #dc2626; }
+.irrigation-metric__delta--neutral { color: var(--shell-muted, #64748b); }
+
+.dark .irrigation-metric__delta--down { color: #f87171; }
+
+/* ---- Zone cards ---- */
+.irrigation-zones-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .irrigation-zones-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .irrigation-zones-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.irrigation-zone {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.dark .irrigation-zone {
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(248, 250, 252, 0.06);
+}
+
+.irrigation-zone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.irrigation-zone--active::before {
+  background: linear-gradient(90deg, #06b6d4, #0891b2);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.5);
+}
+
+.irrigation-zone--active {
+  border-color: rgba(6, 182, 212, 0.35);
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.12);
+}
+
+.irrigation-zone--scheduled::before { background: #f59e0b; }
+.irrigation-zone--inactive::before { background: #94a3b8; }
+
+.irrigation-zone--active:hover {
+  box-shadow: 0 0 32px rgba(6, 182, 212, 0.18);
+}
+
+.irrigation-zone:hover {
+  transform: translateY(-2px);
+}
+
+.irrigation-zone__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  margin-top: 4px;
+}
+
+@media (min-width: 480px) {
+  .irrigation-zone__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+.irrigation-zone__name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-zone__name {
+  color: #f8fafc;
+}
+
+.irrigation-zone__status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.irrigation-zone__status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-zone__mode-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.1);
+  color: #0891b2;
+}
+
+.irrigation-zone__mode-toggle {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.05);
+  align-self: flex-start;
+}
+
+.dark .irrigation-zone__mode-toggle {
+  background: rgba(248, 250, 252, 0.04);
+}
+
+.irrigation-zone__mode-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--shell-muted, #64748b);
+  transition: all 0.15s;
+}
+
+.irrigation-zone__mode-btn--active {
+  background: rgba(255, 255, 255, 0.95);
+  color: #0891b2;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.dark .irrigation-zone__mode-btn--active {
+  background: rgba(30, 41, 59, 0.9);
+  color: #22d3ee;
+}
+
+.irrigation-zone__moisture {
+  margin-bottom: 16px;
+}
+
+.irrigation-zone__moisture-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+  margin-bottom: 8px;
+}
+
+.irrigation-zone__moisture-head strong {
+  font-size: 14px;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-zone__moisture-head strong {
+  color: #f8fafc;
+}
+
+.irrigation-zone__bar-wrap {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  overflow: visible;
+}
+
+.irrigation-zone__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.irrigation-zone__fill--optimal { background: linear-gradient(90deg, #059669, #34d399); }
+.irrigation-zone__fill--low { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.irrigation-zone__fill--critical { background: linear-gradient(90deg, #ef4444, #f87171); }
+.irrigation-zone__fill--high { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+
+.irrigation-zone__target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--shell-text, #0f172a);
+  border-radius: 1px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.dark .irrigation-zone__target {
+  background: #f8fafc;
+}
+
+.irrigation-zone__bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--shell-muted, #64748b);
+  margin-top: 6px;
+}
+
+.irrigation-zone__target-label {
+  color: #059669;
+}
+
+.irrigation-zone__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.irrigation-zone__stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.03);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.dark .irrigation-zone__stat {
+  background: rgba(248, 250, 252, 0.03);
+  border-color: rgba(248, 250, 252, 0.05);
+}
+
+.irrigation-zone__stat-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+  margin-bottom: 4px;
+}
+
+.irrigation-zone__stat-value {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-zone__stat-value {
+  color: #f8fafc;
+}
+
+.irrigation-zone__stat-value small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-zone__stat-value--time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+
+.irrigation-zone__schedule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(6, 182, 212, 0.06);
+  border: 1px solid rgba(6, 182, 212, 0.12);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--shell-muted, #64748b);
+  margin-bottom: 14px;
+}
+
+.irrigation-zone__schedule svg {
+  color: #0891b2;
+  flex-shrink: 0;
+}
+
+.irrigation-zone__action {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* ---- Charts ---- */
+.irrigation-analytics-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .irrigation-analytics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .irrigation-chart-panel--wide {
+    grid-column: span 2;
+  }
+}
+
+.irrigation-chart-panel {
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.dark .irrigation-chart-panel {
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(248, 250, 252, 0.06);
+}
+
+.irrigation-chart-panel h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--shell-text, #0f172a);
+  margin-bottom: 2px;
+}
+
+.dark .irrigation-chart-panel h3 {
+  color: #f8fafc;
+}
+
+.irrigation-chart-panel__sub {
+  font-size: 12px;
+  color: var(--shell-muted, #64748b);
+  margin-bottom: 12px;
+}
+
+/* ---- Schedule ---- */
+.irrigation-schedule {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.irrigation-schedule__item {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.03);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.dark .irrigation-schedule__item {
+  background: rgba(248, 250, 252, 0.03);
+  border-color: rgba(248, 250, 252, 0.05);
+}
+
+.irrigation-schedule__item--active {
+  border-color: rgba(6, 182, 212, 0.3);
+  background: rgba(6, 182, 212, 0.08);
+}
+
+.irrigation-schedule__time {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0891b2;
+}
+
+.irrigation-schedule__zone {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--shell-text, #0f172a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dark .irrigation-schedule__zone {
+  color: #e2e8f0;
+}
+
+.irrigation-schedule__status {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.irrigation-schedule__item--completed .irrigation-schedule__status {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.irrigation-schedule__item--active .irrigation-schedule__status {
+  background: rgba(6, 182, 212, 0.15);
+  color: #0891b2;
+}
+
+.irrigation-schedule__item--scheduled .irrigation-schedule__status {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+}
+
+/* ---- Rules ---- */
+.irrigation-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .irrigation-rules-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .irrigation-rules-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.irrigation-rule {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dark .irrigation-rule {
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(52, 211, 153, 0.15);
+}
+
+.irrigation-rule:hover {
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.irrigation-rule__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.irrigation-rule__head h3 {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-rule__head h3 {
+  color: #f8fafc;
+}
+
+.irrigation-rule__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.irrigation-rule__logic {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.irrigation-rule__logic p {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--shell-muted, #64748b);
+}
+
+.irrigation-rule__chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.irrigation-rule__chip--condition {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-rule__chip--condition {
+  background: rgba(248, 250, 252, 0.08);
+  color: #e2e8f0;
+}
+
+.irrigation-rule__chip--action {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+}
+
+.irrigation-rule__zone {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--shell-muted, #64748b);
+}
+
+/* ---- AI Insights ---- */
+.irrigation-insights {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.irrigation-insight {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.dark .irrigation-insight {
+  background: rgba(15, 23, 42, 0.5);
+  border-color: rgba(248, 250, 252, 0.06);
+}
+
+.irrigation-insight--positive { border-left: 3px solid #10b981; }
+.irrigation-insight--warning { border-left: 3px solid #f59e0b; }
+.irrigation-insight--critical { border-left: 3px solid #ef4444; }
+
+.irrigation-insight__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 182, 212, 0.1);
+  color: #0891b2;
+  flex-shrink: 0;
+}
+
+.irrigation-insight--warning .irrigation-insight__icon {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+}
+
+.irrigation-insight--critical .irrigation-insight__icon {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.irrigation-insight__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.irrigation-insight__top h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-insight__top h3 {
+  color: #f8fafc;
+}
+
+.irrigation-insight__confidence {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.1);
+  color: #0891b2;
+}
+
+.irrigation-insight__body p {
+  font-size: 13px;
+  color: var(--shell-muted, #64748b);
+  line-height: 1.5;
+}
+
+/* ---- Rules modal ---- */
+.irrigation-rules-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.irrigation-rules-modal__item {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(15, 23, 42, 0.02);
+  opacity: 0.75;
+}
+
+.dark .irrigation-rules-modal__item {
+  background: rgba(248, 250, 252, 0.02);
+  border-color: rgba(248, 250, 252, 0.08);
+}
+
+.irrigation-rules-modal__item--active {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.05);
+  opacity: 1;
+}
+
+.irrigation-rules-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.irrigation-rules-modal__head h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--shell-text, #0f172a);
+}
+
+.dark .irrigation-rules-modal__head h4 {
+  color: #f8fafc;
+}

@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  FARMER
+  ADMIN
+  AGRONOMIST
+}
+
+enum FieldStatus {
+  ACTIVE
+  INACTIVE
+  HARVESTING
+  FALLOW
+}
+
+enum CropHealthStatus {
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+  CRITICAL
+}
+
+enum GrowthStage {
+  SEEDING
+  VEGETATIVE
+  FLOWERING
+  FRUITING
+  HARVEST
+  DORMANT
+}
+
+enum SensorType {
+  TEMPERATURE
+  HUMIDITY
+  SOIL_MOISTURE
+  PH
+  LIGHT
+}
+
+enum SensorStatus {
+  ONLINE
+  OFFLINE
+  MAINTENANCE
+}
+
+enum IrrigationMode {
+  AUTO
+  MANUAL
+}
+
+enum IrrigationStatus {
+  IDLE
+  ACTIVE
+  PAUSED
+  SCHEDULED
+}
+
+enum AIInsightType {
+  DISEASE
+  IRRIGATION
+  YIELD
+  WEATHER
+  SUSTAINABILITY
+}
+
+enum NotificationType {
+  SENSOR_ANOMALY
+  AI_INSIGHT
+  IRRIGATION
+  SYSTEM
+  WEATHER
+}
+
+// ─── Auth & Users ────────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(FARMER)
+  avatar    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  farms         Farm[]
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ─── Farms & Fields ──────────────────────────────────────────────────────────
+
+model Farm {
+  id          String   @id @default(uuid())
+  name        String
+  location    String?
+  description String?
+  healthScore Float    @default(0) @map("health_score")
+  ownerId     String   @map("owner_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  fields      Field[]
+  aiInsights  AIInsight[]
+
+  @@index([ownerId])
+  @@map("farms")
+}
+
+model Field {
+  id        String      @id @default(uuid())
+  farmId    String      @map("farm_id")
+  name      String
+  area      Float
+  areaUnit  String      @default("ha") @map("area_unit")
+  status    FieldStatus @default(ACTIVE)
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+
+  farm        Farm          @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  crops       Crop[]
+  sensors     Sensor[]
+  irrigations Irrigation[]
+
+  @@index([farmId])
+  @@map("fields")
+}
+
+// ─── Crops ───────────────────────────────────────────────────────────────────
+
+model Crop {
+  id              String           @id @default(uuid())
+  fieldId         String           @map("field_id")
+  type            String
+  variety         String?
+  growthStage     GrowthStage      @default(SEEDING) @map("growth_stage")
+  healthStatus    CropHealthStatus @default(GOOD) @map("health_status")
+  yieldPrediction Float?           @map("yield_prediction")
+  plantedAt       DateTime?        @map("planted_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  field Field @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@index([fieldId])
+  @@map("crops")
+}
+
+// ─── IoT Sensors ─────────────────────────────────────────────────────────────
+
+model Sensor {
+  id        String       @id @default(uuid())
+  fieldId   String       @map("field_id")
+  name      String
+  type      SensorType
+  status    SensorStatus @default(OFFLINE)
+  unit      String?
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  field    Field           @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  readings SensorReading[]
+
+  @@index([fieldId])
+  @@map("sensors")
+}
+
+model SensorReading {
+  id        String   @id @default(uuid())
+  sensorId  String   @map("sensor_id")
+  value     Float
+  unit      String?
+  timestamp DateTime @default(now())
+
+  sensor Sensor @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+
+  @@index([sensorId, timestamp])
+  @@map("sensor_readings")
+}
+
+// ─── Irrigation ──────────────────────────────────────────────────────────────
+
+model Irrigation {
+  id         String           @id @default(uuid())
+  fieldId    String           @map("field_id")
+  status     IrrigationStatus @default(IDLE)
+  mode       IrrigationMode   @default(AUTO)
+  waterUsage Float            @default(0) @map("water_usage")
+  startedAt  DateTime?        @map("started_at")
+  stoppedAt  DateTime?        @map("stopped_at")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  field Field @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@index([fieldId])
+  @@map("irrigations")
+}
+
+// ─── AI & Analytics ──────────────────────────────────────────────────────────
+
+model AIInsight {
+  id         String        @id @default(uuid())
+  farmId     String        @map("farm_id")
+  type       AIInsightType
+  title      String
+  message    String
+  confidence Float
+  metadata   Json?
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, createdAt])
+  @@map("ai_insights")
+}
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notifications")
+}

@@ -1,0 +1,235 @@
+/* ========================================
+   AGREON — Field Map (Leaflet)
+   ======================================== */
+
+.map-root {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;
+  background: #e2e8f0;
+}
+
+.dark .map-root {
+  background: #1e293b;
+}
+
+.map-root--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--shell-muted, #64748b);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.map-root .map-container-inner,
+.map-root .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: inherit;
+  z-index: 1;
+}
+
+.map-root .leaflet-pane,
+.map-root .leaflet-tile-pane {
+  z-index: 1;
+}
+
+.map-root .leaflet-control-container {
+  z-index: 2;
+}
+
+.map-marker-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Legend overlay */
+.map-legend {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 400;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+  pointer-events: none;
+  max-width: 140px;
+}
+
+.dark .map-legend {
+  background: rgba(17, 24, 21, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.map-legend__title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--shell-muted, #64748b);
+  margin-bottom: 6px;
+}
+
+.map-legend__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-legend__list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--shell-text, #334155);
+}
+
+.map-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.map-legend__swatch--healthy { background: #22c55e; }
+.map-legend__swatch--warning { background: #eab308; }
+.map-legend__swatch--critical { background: #ef4444; }
+.map-legend__swatch--robot { background: #3b82f6; transform: rotate(45deg); border-radius: 2px; }
+.map-legend__swatch--drone { background: #8b5cf6; transform: rotate(45deg); border-radius: 2px; }
+.map-legend__swatch--sensor { background: #3f9c6b; transform: rotate(45deg); border-radius: 2px; }
+
+/* Popups & tooltips */
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 180px;
+}
+
+.map-popup__content {
+  padding: 14px;
+}
+
+.map-popup__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.map-popup__meta {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.map-popup__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.map-popup__stat-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.map-popup__stat-value {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.map-popup__stat-value--blue {
+  color: #0891b2;
+}
+
+.map-popup__link {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #059669;
+  text-decoration: none;
+}
+
+.map-popup__link:hover {
+  text-decoration: underline;
+}
+
+.map-popup__note {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.leaflet-tooltip.map-tooltip {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.leaflet-tooltip.map-tooltip strong {
+  display: block;
+  font-weight: 700;
+}
+
+.leaflet-tooltip.map-tooltip span {
+  opacity: 0.85;
+  font-size: 11px;
+}
+
+.map-frame {
+  border-radius: var(--radius-card, 16px);
+  overflow: hidden;
+  border: 1px solid var(--border-default, rgba(15, 23, 42, 0.1));
+}
+
+.map-frame--compact {
+  min-height: 240px;
+}
+
+.map-frame--compact .map-root {
+  min-height: 240px;
+}
+
+/* Dashboard map frame */
+.cmd-map__frame {
+  min-height: 420px;
+  height: 420px;
+}
+
+.cmd-map__frame .map-root {
+  height: 100%;
+  min-height: 420px;
+}
+
+.cmd-map__overlay-stats {
+  pointer-events: none;
+}
+
+.cmd-map__stat {
+  pointer-events: auto;
+}
