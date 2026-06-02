@@ -13,6 +13,7 @@ import { AIScanHistory } from '@/components/ai-analysis/AIScanHistory';
 import { AIScanResults } from '@/components/ai-analysis/AIScanResults';
 import { AIModelCapabilities } from '@/components/ai-analysis/AIModelCapabilities';
 import { AIAnalysisInsights } from '@/components/ai-analysis/AIAnalysisInsights';
+import { api } from '@/services/api';
 
 export const AIAnalysisPage: React.FC = () => {
   const { fields, scans, addScan } = useAppStore();
@@ -23,6 +24,7 @@ export const AIAnalysisPage: React.FC = () => {
   const [activeScan, setActiveScan] = useState<AIScan | null>(scans[0] ?? null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [fileToUpload, setFileToUpload] = useState<File | null>(null);
 
   useEffect(() => {
     const fieldParam = searchParams.get('field');
@@ -37,61 +39,41 @@ export const AIAnalysisPage: React.FC = () => {
     }
   }, [scans, activeScan]);
 
-  const runScan = useCallback(() => {
+  const runScan = useCallback(async (file: File) => {
     setIsUploading(true);
-    setTimeout(() => {
+    
+    try {
+      // Import api at the top if needed, we'll do it later using replace
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      const { api } = await import('@/services/api');
+      const response = await api.post<any>('/ai/analyze-image', formData);
+      
       setIsUploading(false);
       setIsScanning(true);
 
-      setTimeout(() => {
-        setIsScanning(false);
-        const field = fields.find((f) => f.id === selectedField);
+      const field = fields.find((f) => f.id === selectedField);
 
-        const newScan: AIScan = {
-          id: `scan-${Date.now()}`,
-          fieldId: selectedField,
-          fieldName: field?.name || 'Unknown Field',
-          imageUrl:
-            'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&q=80&w=400',
-          status: 'completed',
-          disease:
-            Math.random() > 0.4
-              ? {
-                  name: 'Early Blight',
-                  confidence: 89.4,
-                  severity: 'medium',
-                  description:
-                    'Fungal disease affecting leaves, stems, and fruits. Requires early intervention to prevent significant yield loss.',
-                  affectedArea: 15,
-                  treatments: [
-                    {
-                      id: 't1',
-                      name: 'Fungicide Application',
-                      type: 'chemical',
-                      description: 'Apply protectant fungicide (e.g., Chlorothalonil)',
-                      applicationMethod: 'Foliar spray',
-                      frequency: 'Every 7-10 days',
-                      estimatedCost: 150,
-                    },
-                    {
-                      id: 't2',
-                      name: 'Pruning',
-                      type: 'cultural',
-                      description: 'Remove infected lower leaves to improve air circulation',
-                      applicationMethod: 'Manual pruning',
-                      frequency: 'Once immediately',
-                      estimatedCost: 50,
-                    },
-                  ],
-                }
-              : undefined,
-          scannedAt: new Date().toISOString(),
-        };
+      const newScan: AIScan = {
+        id: `scan-${Date.now()}`,
+        fieldId: selectedField,
+        fieldName: field?.name || 'Unknown Field',
+        imageUrl: URL.createObjectURL(file),
+        status: 'completed',
+        disease: response.name === 'Healthy' ? undefined : response,
+        scannedAt: new Date().toISOString(),
+      };
 
-        addScan(newScan);
-        setActiveScan(newScan);
-      }, 3000);
-    }, 1500);
+      addScan(newScan);
+      setActiveScan(newScan);
+    } catch (err: any) {
+      console.error(err);
+      alert(err?.message || 'Failed to analyze image');
+    } finally {
+      setIsUploading(false);
+      setIsScanning(false);
+    }
   }, [fields, selectedField, addScan]);
 
   const handleFile = (file: File | null) => {
@@ -99,7 +81,7 @@ export const AIAnalysisPage: React.FC = () => {
     if (!file.type.startsWith('image/')) return;
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
-    runScan();
+    runScan(file);
   };
 
   const onDrop = (e: React.DragEvent) => {

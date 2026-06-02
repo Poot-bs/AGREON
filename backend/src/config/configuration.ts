@@ -16,4 +16,6 @@ export default () => ({
   },
   openaiApiKey: process.env.OPENAI_API_KEY,
   redisUrl: process.env.REDIS_URL,
+  sensorSimulator: process.env.SENSOR_SIMULATOR ?? 'true',
+  irrigationEngine: process.env.IRRIGATION_ENGINE ?? 'true',
 });

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge, StatusDot } from '@/components/ui/Badge';
 import { useAppStore } from '@/store/appStore';
 import { mockCommandSummary } from '@/services/mock/mockIntelligence';
+import { api } from '@/services/api';
 
 interface GlobalAIScanProps {
   isOpen: boolean;
@@ -32,14 +33,43 @@ const SCAN_STEPS = [
 ];
 
 export const GlobalAIScan: React.FC<GlobalAIScanProps> = ({ isOpen, onClose }) => {
-  const [step, setStep] = useState<'scanning' | 'results'>('scanning');
+  const [step, setStep] = useState<'scanning' | 'results' | 'upload'>('upload');
   const [progressText, setProgressText] = useState('Initializing AI engine…');
+  const [scanResult, setScanResult] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const { fields } = useAppStore();
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setStep('scanning');
+    setProgressText('Uploading image…');
+
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      setProgressText('AI is analyzing image…');
+      // Import api at the top if needed, we'll do it later using replace
+      const response = await api.post('/ai/analyze-image', formData);
+      setScanResult(response);
+      setStep('results');
+    } catch (err: any) {
+      console.error(err);
+      setProgressText(err?.message || 'Analysis failed.');
+      setTimeout(() => setStep('upload'), 3500);
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const resetAndClose = useCallback(() => {
     onClose();
     setTimeout(() => {
-      setStep('scanning');
+      setStep('upload');
+      setScanResult(null);
       setProgressText('Initializing AI engine…');
     }, 300);
   }, [onClose]);
@@ -47,16 +77,9 @@ export const GlobalAIScan: React.FC<GlobalAIScanProps> = ({ isOpen, onClose }) =
   useEffect(() => {
     if (!isOpen) return;
 
-    setStep('scanning');
+    setStep('upload');
+    setScanResult(null);
     setProgressText('Initializing AI engine…');
-
-    const timeouts: ReturnType<typeof setTimeout>[] = [];
-    SCAN_STEPS.forEach(({ t, text }) => {
-      timeouts.push(setTimeout(() => setProgressText(text), t));
-    });
-    timeouts.push(setTimeout(() => setStep('results'), 2800));
-
-    return () => timeouts.forEach(clearTimeout);
   }, [isOpen]);
 
   useEffect(() => {
@@ -102,7 +125,23 @@ export const GlobalAIScan: React.FC<GlobalAIScanProps> = ({ isOpen, onClose }) =
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            {step === 'scanning' ? (
+            {step === 'upload' ? (
+              <div className="ai-scan-loading">
+                 <div className="ai-scan-loading__content">
+                  <div className="ai-scan-loading__orb">
+                    <Brain size={36} />
+                  </div>
+                  <h2 id="ai-scan-title" className="ai-scan-loading__title">
+                    Upload Image for Global Scan
+                  </h2>
+                  <p className="ai-scan-loading__status">Select an image for AI analysis</p>
+                  <input type="file" accept="image/*" onChange={handleFileUpload} style={{ marginTop: '20px' }} />
+                </div>
+                <button type="button" className="ai-scan-close" onClick={resetAndClose} aria-label="Close">
+                  <X size={18} />
+                </button>
+              </div>
+            ) : step === 'scanning' ? (
               <div className="ai-scan-loading">
                 <div className="ai-scan-loading__grid" aria-hidden />
                 <motion.div
@@ -125,9 +164,6 @@ export const GlobalAIScan: React.FC<GlobalAIScanProps> = ({ isOpen, onClose }) =
                     <span><Activity size={14} /> Sensors</span>
                     <span><Brain size={14} /> Vision</span>
                   </div>
-                  <button type="button" className="ai-scan-loading__skip" onClick={() => setStep('results')}>
-                    Skip to results
-                  </button>
                 </div>
                 <button type="button" className="ai-scan-close" onClick={resetAndClose} aria-label="Close">
                   <X size={18} />
@@ -153,104 +189,131 @@ export const GlobalAIScan: React.FC<GlobalAIScanProps> = ({ isOpen, onClose }) =
                 </header>
 
                 <div className="ai-scan-body">
-                  <div className="ai-scan-summary">
-                    <div className="ai-scan-summary__hero">
-                      <span className="ai-scan-summary__label">Overall Farm Health</span>
-                      <div className="ai-scan-summary__score-row">
-                        <span className="ai-scan-summary__score">82%</span>
-                        <Badge variant="success" size="md">
-                          {mockCommandSummary.status === 'optimal' ? 'Optimal' : 'Attention'}
-                        </Badge>
+                  {scanResult ? (
+                    <div className="ai-scan-summary">
+                      <div className="ai-scan-summary__hero">
+                        <span className="ai-scan-summary__label">Disease Detected</span>
+                        <div className="ai-scan-summary__score-row">
+                          <span className="ai-scan-summary__score">{scanResult.name}</span>
+                          <Badge variant={scanResult.severity === 'high' || scanResult.severity === 'critical' ? 'danger' : 'warning'} size="md">
+                            {(scanResult.confidence * 100).toFixed(1)}% Confidence
+                          </Badge>
+                        </div>
+                        <p className="ai-scan-summary__text">
+                          {scanResult.description}
+                        </p>
                       </div>
-                      <p className="ai-scan-summary__text">
-                        {mockCommandSummary.lines[0]} {criticalFields.length > 0 && (
-                          <strong>{criticalFields[0].name}</strong>
-                        )}{' '}
-                        requires immediate attention.
-                      </p>
+                      {scanResult.treatments?.map((treatment: any, idx: number) => (
+                        <div key={idx} className="ai-scan-summary__stat">
+                          <CheckCircle2 size={16} />
+                          <span className="ai-scan-summary__stat-label">{treatment.name}</span>
+                          <strong>{treatment.type}</strong>
+                          <span className="ai-scan-summary__stat-delta">{treatment.description}</span>
+                        </div>
+                      ))}
                     </div>
-                    <div className="ai-scan-summary__stat">
-                      <Droplets size={16} />
-                      <span className="ai-scan-summary__stat-label">Water Efficiency</span>
-                      <strong>91%</strong>
-                      <span className="ai-scan-summary__stat-delta">+4% vs last week</span>
-                    </div>
-                    <div className="ai-scan-summary__stat ai-scan-summary__stat--alert">
-                      <AlertTriangle size={16} />
-                      <span className="ai-scan-summary__stat-label">Fields at Risk</span>
-                      <strong>{criticalFields.length + fields.filter((f) => f.status === 'warning').length}</strong>
-                      <span className="ai-scan-summary__stat-delta">{healthyCount} healthy plots</span>
-                    </div>
-                  </div>
-
-                  <div className="ai-scan-grid">
-                    <div className="ai-scan-recommendations">
-                      <h3>Priority Recommendations</h3>
-
-                      {criticalFields.length > 0 && (
-                        <article className="ai-scan-rec ai-scan-rec--critical">
-                          <AlertTriangle size={18} />
-                          <div>
-                            <h4>Treat {criticalFields[0].name}</h4>
-                            <p>94% probability of Citrus Greening detected. Isolate area and begin treatment protocol.</p>
-                            <Link to={`/ai-analysis?field=${criticalFields[0].id}`} className="ai-scan-rec__link" onClick={resetAndClose}>
-                              View scan details <ArrowRight size={12} />
-                            </Link>
+                  ) : (
+                    <>
+                      <div className="ai-scan-summary">
+                        <div className="ai-scan-summary__hero">
+                          <span className="ai-scan-summary__label">Overall Farm Health</span>
+                          <div className="ai-scan-summary__score-row">
+                            <span className="ai-scan-summary__score">82%</span>
+                            <Badge variant="success" size="md">
+                              {mockCommandSummary.status === 'optimal' ? 'Optimal' : 'Attention'}
+                            </Badge>
                           </div>
-                        </article>
-                      )}
+                          <p className="ai-scan-summary__text">
+                            {mockCommandSummary.lines[0]} {criticalFields.length > 0 && (
+                              <strong>{criticalFields[0].name}</strong>
+                            )}{' '}
+                            requires immediate attention.
+                          </p>
+                        </div>
+                        <div className="ai-scan-summary__stat">
+                          <Droplets size={16} />
+                          <span className="ai-scan-summary__stat-label">Water Efficiency</span>
+                          <strong>91%</strong>
+                          <span className="ai-scan-summary__stat-delta">+4% vs last week</span>
+                        </div>
+                        <div className="ai-scan-summary__stat ai-scan-summary__stat--alert">
+                          <AlertTriangle size={16} />
+                          <span className="ai-scan-summary__stat-label">Fields at Risk</span>
+                          <strong>{criticalFields.length + fields.filter((f) => f.status === 'warning').length}</strong>
+                          <span className="ai-scan-summary__stat-delta">{healthyCount} healthy plots</span>
+                        </div>
+                      </div>
 
-                      <article className="ai-scan-rec ai-scan-rec--water">
-                        <Droplets size={18} />
-                        <div>
-                          <h4>Optimize Irrigation Schedule</h4>
-                          <p>Rain expected in 48h. Pausing Zone B and C saves ~4,200 L without impacting yield.</p>
-                          <Link to="/irrigation" className="ai-scan-rec__link" onClick={resetAndClose}>
-                            Open irrigation control <ArrowRight size={12} />
+                      <div className="ai-scan-grid">
+                        <div className="ai-scan-recommendations">
+                          <h3>Priority Recommendations</h3>
+
+                          {criticalFields.length > 0 && (
+                            <article className="ai-scan-rec ai-scan-rec--critical">
+                              <AlertTriangle size={18} />
+                              <div>
+                                <h4>Treat {criticalFields[0].name}</h4>
+                                <p>94% probability of Citrus Greening detected. Isolate area and begin treatment protocol.</p>
+                                <Link to={`/ai-analysis?field=${criticalFields[0].id}`} className="ai-scan-rec__link" onClick={resetAndClose}>
+                                  View scan details <ArrowRight size={12} />
+                                </Link>
+                              </div>
+                            </article>
+                          )}
+
+                          <article className="ai-scan-rec ai-scan-rec--water">
+                            <Droplets size={18} />
+                            <div>
+                              <h4>Optimize Irrigation Schedule</h4>
+                              <p>Rain expected in 48h. Pausing Zone B and C saves ~4,200 L without impacting yield.</p>
+                              <Link to="/irrigation" className="ai-scan-rec__link" onClick={resetAndClose}>
+                                Open irrigation control <ArrowRight size={12} />
+                              </Link>
+                            </div>
+                          </article>
+
+                          <article className="ai-scan-rec ai-scan-rec--positive">
+                            <CheckCircle2 size={18} />
+                            <div>
+                              <h4>Yield projection upgraded</h4>
+                              <p>Wheat forecast increased 7.2% based on NDVI trends and irrigation efficiency gains.</p>
+                              <Link to="/analytics" className="ai-scan-rec__link" onClick={resetAndClose}>
+                                View analytics <ArrowRight size={12} />
+                              </Link>
+                            </div>
+                          </article>
+                        </div>
+
+                        <div className="ai-scan-fields">
+                          <h3>Field Status</h3>
+                          <ul className="ai-scan-fields__list">
+                            {fields.map((f) => (
+                              <li key={f.id}>
+                                <StatusDot
+                                  status={f.status === 'healthy' ? 'online' : f.status === 'warning' ? 'warning' : 'critical'}
+                                />
+                                <span className="ai-scan-fields__name">{f.name}</span>
+                                <span
+                                  className={`ai-scan-fields__score ${
+                                    f.healthScore >= 80
+                                      ? 'ai-scan-fields__score--good'
+                                      : f.healthScore >= 60
+                                        ? 'ai-scan-fields__score--warn'
+                                        : 'ai-scan-fields__score--bad'
+                                  }`}
+                                >
+                                  {f.healthScore}%
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <Link to="/fields" className="ai-scan-fields__all" onClick={resetAndClose}>
+                            View all fields
                           </Link>
                         </div>
-                      </article>
-
-                      <article className="ai-scan-rec ai-scan-rec--positive">
-                        <CheckCircle2 size={18} />
-                        <div>
-                          <h4>Yield projection upgraded</h4>
-                          <p>Wheat forecast increased 7.2% based on NDVI trends and irrigation efficiency gains.</p>
-                          <Link to="/analytics" className="ai-scan-rec__link" onClick={resetAndClose}>
-                            View analytics <ArrowRight size={12} />
-                          </Link>
-                        </div>
-                      </article>
-                    </div>
-
-                    <div className="ai-scan-fields">
-                      <h3>Field Status</h3>
-                      <ul className="ai-scan-fields__list">
-                        {fields.map((f) => (
-                          <li key={f.id}>
-                            <StatusDot
-                              status={f.status === 'healthy' ? 'online' : f.status === 'warning' ? 'warning' : 'critical'}
-                            />
-                            <span className="ai-scan-fields__name">{f.name}</span>
-                            <span
-                              className={`ai-scan-fields__score ${
-                                f.healthScore >= 80
-                                  ? 'ai-scan-fields__score--good'
-                                  : f.healthScore >= 60
-                                    ? 'ai-scan-fields__score--warn'
-                                    : 'ai-scan-fields__score--bad'
-                              }`}
-                            >
-                              {f.healthScore}%
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                      <Link to="/fields" className="ai-scan-fields__all" onClick={resetAndClose}>
-                        View all fields
-                      </Link>
-                    </div>
-                  </div>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <footer className="ai-scan-footer">

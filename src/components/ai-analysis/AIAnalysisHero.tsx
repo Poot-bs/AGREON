@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Brain, ShieldAlert } from 'lucide-react';
 import type { AIScan } from '@/types';
 import { aiAnalysisSummary } from '@/services/mock/mockAIAnalysisPage';
+import { confidenceToPercent } from '@/lib/confidence';
 
 interface AIAnalysisHeroProps {
   scans: AIScan[];
@@ -13,7 +14,9 @@ export const AIAnalysisHero: React.FC<AIAnalysisHeroProps> = ({ scans }) => {
     const critical = scans.filter((s) => s.disease?.severity === 'critical').length;
     const avgConfidence = scans.filter((s) => s.disease).length
       ? Math.round(
-          scans.filter((s) => s.disease).reduce((sum, s) => sum + (s.disease?.confidence ?? 0), 0) /
+          scans
+            .filter((s) => s.disease)
+            .reduce((sum, s) => sum + confidenceToPercent(s.disease?.confidence ?? 0), 0) /
             scans.filter((s) => s.disease).length
         )
       : 0;

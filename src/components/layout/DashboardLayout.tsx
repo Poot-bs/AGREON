@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopBarWithInit } from './TopBar';
@@ -8,9 +8,17 @@ import { ToastContainer } from '@/components/ui/ToastContainer';
 import { BottomNav } from './BottomNav';
 import { CommandPalette } from './shell/CommandPalette';
 import { useAppStore } from '@/store/appStore';
+import { useRealtime } from '@/hooks/useRealtime';
 
 export const DashboardLayout: React.FC = () => {
-  const { sidebarOpen, globalScanOpen, closeGlobalScan } = useAppStore();
+  const { sidebarOpen, globalScanOpen, closeGlobalScan, fetchFarms, fetchAlerts } = useAppStore();
+
+  useRealtime();
+
+  useEffect(() => {
+    fetchFarms();
+    fetchAlerts();
+  }, [fetchFarms, fetchAlerts]);
 
   return (
     <div className="app-shell app-shell--agreon app-shell--farmvista min-h-screen relative overflow-x-hidden">

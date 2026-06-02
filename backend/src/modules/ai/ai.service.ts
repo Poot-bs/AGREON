@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { AIInsightType } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
+import { GoogleGenAI, Type, Schema } from '@google/genai';
 
 export interface AIRecommendation {
   type: AIInsightType;
@@ -11,7 +12,11 @@ export interface AIRecommendation {
 
 @Injectable()
 export class AIService {
-  constructor(private prisma: PrismaService) {}
+  private genai: GoogleGenAI;
+
+  constructor(private prisma: PrismaService) {
+    this.genai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+  }
 
   async generateRecommendations(farmId: string): Promise<AIRecommendation[]> {
     await this.ensureFarm(farmId);
@@ -79,6 +84,74 @@ export class AIService {
       ],
       recommendation: 'Schedule visual inspection within 48 hours. Consider preventive fungicide if humidity remains high.',
     };
+  }
+
+  async analyzePlantImage(imageBuffer: Buffer, mimeType: string) {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new InternalServerErrorException('GEMINI_API_KEY is not configured');
+    }
+
+    try {
+      const response = await this.genai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `You are an expert agronomist and plant pathologist.
+Analyze this image of a plant/crop. Identify any diseases, pests, or deficiencies.
+Return the result strictly as a JSON object matching this schema. Do not include markdown formatting or backticks around the JSON.
+Schema:
+{
+  "name": "Name of the disease/issue (or 'Healthy' if none)",
+  "confidence": <number between 0 and 1>,
+  "severity": "low" | "medium" | "high" | "critical",
+  "description": "Detailed explanation of the findings and symptoms",
+  "affectedArea": <estimated percentage of leaf/plant affected as a number>,
+  "treatments": [
+    {
+      "id": "t1",
+      "name": "Treatment Name",
+      "type": "chemical" | "biological" | "cultural" | "preventive",
+      "description": "How it works",
+      "applicationMethod": "How to apply it",
+      "frequency": "How often",
+      "estimatedCost": <number>
+    }
+  ]
+}`,
+              },
+              {
+                inlineData: {
+                  mimeType,
+                  data: imageBuffer.toString('base64'),
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          responseMimeType: 'application/json',
+          temperature: 0.2,
+        },
+      });
+
+      const resultText = response.text;
+      if (!resultText) {
+         throw new Error('Empty response from Gemini');
+      }
+      
+      // Clean up potential markdown formatting before parsing
+      const cleanText = resultText.replace(/```json/g, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(cleanText);
+      return parsed;
+      
+    } catch (error: any) {
+      const errorMsg = error?.message || String(error);
+      console.error('Error analyzing image with Gemini:', errorMsg);
+      throw new InternalServerErrorException(`Failed to analyze plant image: ${errorMsg}`);
+    }
   }
 
   async optimizeIrrigation(fieldId: string) {

@@ -257,6 +257,15 @@
   color: #059669;
 }
 
+.cmd-section__live--pending {
+  color: #d97706;
+}
+
+.cmd-section__live--pending .cmd-live-dot {
+  background: #f59e0b;
+  animation: cmd-pulse 1.2s ease-in-out infinite;
+}
+
 /* ---- Metrics grid ---- */
 .cmd-metrics-grid {
   display: grid;

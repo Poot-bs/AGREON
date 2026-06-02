@@ -1,5 +1,11 @@
 import { Module } from '@nestjs/common';
+import { CropsController } from './crops.controller';
+import { CropsService } from './crops.service';
+import { ResponseHelper } from '../../common/utils/response.helper';
 
-/** Phase 2 — Crops management (scaffold) */
-@Module({})
+@Module({
+  controllers: [CropsController],
+  providers: [CropsService, ResponseHelper],
+  exports: [CropsService],
+})
 export class CropsModule {}

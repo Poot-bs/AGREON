@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Brain, CheckCircle2, AlertTriangle, ShieldAlert, Zap, Target } from 'lucide-react';
 import type { AIScan } from '@/types';
 import { aiAnalysisSummary } from '@/services/mock/mockAIAnalysisPage';
+import { confidenceToPercent } from '@/lib/confidence';
 
 interface AIAnalysisMetricsProps {
   scans: AIScan[];
@@ -14,7 +15,9 @@ export const AIAnalysisMetrics: React.FC<AIAnalysisMetricsProps> = ({ scans }) =
     const critical = scans.filter((s) => s.disease?.severity === 'critical').length;
     const avgConfidence = diseased
       ? Math.round(
-          scans.filter((s) => s.disease).reduce((sum, s) => sum + (s.disease?.confidence ?? 0), 0) / diseased
+          scans
+            .filter((s) => s.disease)
+            .reduce((sum, s) => sum + confidenceToPercent(s.disease?.confidence ?? 0), 0) / diseased
         )
       : 0;
     const today = scans.filter((s) => {

@@ -122,17 +122,34 @@ backend/src/
 └── main.ts
 ```
 
-## WebSocket
+## WebSocket (Socket.IO)
 
-Connect to `ws://localhost:3001/realtime`
+Connect to namespace `/realtime` (e.g. `http://localhost:3001/realtime`).
 
 Events:
-- `sensor:update` — live sensor readings
+- `sensor:update` — live sensor readings (moisture, temperature, humidity)
 - `irrigation:status` — irrigation state changes
 - `ai:alert` — AI insight streaming
 - `notification:new` — user notifications
 
 Subscribe to a farm: emit `farm:subscribe` with `farmId`.
+
+In development, `SENSOR_SIMULATOR=true` (default) pushes simulated IoT readings every 4 seconds for seeded sensors. Set `SENSOR_SIMULATOR=false` to disable.
+
+The frontend proxies `/socket.io` through Vite and connects automatically when logged in.
+
+## Smart Irrigation Engine
+
+Cron job (`*/30 * * * * *`) evaluates enabled `irrigation_rules` against the latest field sensor readings and starts/stops zones in **AUTO** mode.
+
+| Endpoint | Description |
+|----------|-------------|
+| GET | `/irrigation-rules?fieldId=` | List smart rules |
+| POST | `/irrigation-rules` | Create a rule |
+| PATCH | `/irrigation-rules/:id` | Update rule |
+| PATCH | `/irrigation-rules/:id/toggle` | Enable/disable rule |
+
+Set `IRRIGATION_ENGINE=false` to disable automation. Rules support absolute thresholds (e.g. moisture &lt; 30%) and target offsets (e.g. moisture ≥ target).
 
 ## Scripts
 

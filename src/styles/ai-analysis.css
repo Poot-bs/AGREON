@@ -870,6 +870,25 @@
   background: linear-gradient(90deg, #059669, #34d399);
 }
 
+.ai-result__low-confidence {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b45309;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.dark .ai-result__low-confidence {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.08);
+}
+
 .ai-result__description {
   font-size: 14px;
   line-height: 1.6;

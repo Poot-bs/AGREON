@@ -48,9 +48,16 @@ export const AIScanResults: React.FC<AIScanResultsProps> = ({ scan }) => (
           <div className="ai-result__kpis">
             <div className="ai-result__kpi ai-result__kpi--confidence">
               <span className="ai-result__kpi-label">AI Confidence</span>
-              <span className="ai-result__kpi-value">{scan.disease.confidence}%</span>
+              <span className="ai-result__kpi-value">
+                {scan.disease.confidence <= 1 
+                  ? (scan.disease.confidence * 100).toFixed(1) 
+                  : scan.disease.confidence.toFixed(1)}%
+              </span>
               <div className="ai-result__kpi-bar">
-                <div className="ai-result__kpi-fill" style={{ width: `${scan.disease.confidence}%` }} />
+                <div 
+                  className="ai-result__kpi-fill" 
+                  style={{ width: `${scan.disease.confidence <= 1 ? scan.disease.confidence * 100 : scan.disease.confidence}%` }} 
+                />
               </div>
             </div>
             <div className={`ai-result__kpi ai-result__kpi--severity ${severityClass[scan.disease.severity]}`}>

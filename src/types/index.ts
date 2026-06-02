@@ -7,11 +7,13 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'farmer' | 'admin';
+  role: 'FARMER' | 'ADMIN' | 'AGRONOMIST' | 'farmer' | 'admin';
   avatar?: string;
   farmName?: string;
   location?: string;
-  joinedAt: string;
+  createdAt?: string; // Align with Prisma
+  updatedAt?: string; // Align with Prisma
+  joinedAt?: string; // Keep for legacy mock
 }
 
 export interface AuthState {
@@ -32,21 +34,34 @@ export interface SignupData {
 }
 
 // Fields
+// Fields
 export interface Field {
   id: string;
+  farmId?: string; // Align with Prisma
   name: string;
-  cropType: string;
   area: number;
-  areaUnit: 'hectares' | 'acres';
-  location: { lat: number; lng: number };
-  polygon: [number, number][]; // Lat, Lng pairs for the field boundary
-  healthScore: number;
-  status: 'healthy' | 'warning' | 'critical';
-  soilMoisture: number;
-  lastUpdated: string;
+  areaUnit: string; // 'hectares' | 'acres' | 'ha'
+  status: 'ACTIVE' | 'INACTIVE' | 'HARVESTING' | 'FALLOW' | 'healthy' | 'warning' | 'critical'; // Prisma + Legacy
+  latitude?: number;
+  longitude?: number;
   createdAt: string;
+  updatedAt?: string;
+  
+  // Frontend specific / Mock specific fields
+  cropType?: string;
+  location?: { lat: number; lng: number };
+  polygon?: [number, number][]; // Lat, Lng pairs for the field boundary
+  healthScore?: number;
+  soilMoisture?: number;
+  lastUpdated?: string;
   notes?: string;
   imageUrl?: string;
+  
+  // Relations
+  crops?: any[];
+  sensors?: any[];
+  irrigations?: any[];
+  _count?: { crops: number; sensors: number; irrigations: number };
 }
 
 // Dashboard
@@ -156,6 +171,16 @@ export interface IrrigationRule {
   zoneId: string;
 }
 
+export interface IrrigationLiveUpdate {
+  zoneId: string;
+  fieldId: string;
+  farmId: string;
+  status: string;
+  moistureLevel?: number;
+  timestamp: string;
+  reason?: string;
+}
+
 // Analytics
 export interface ChartDataPoint {
   name: string;
@@ -172,6 +197,18 @@ export interface KPICard {
   change: number;
   changeType: 'increase' | 'decrease';
   period: string;
+}
+
+// Realtime IoT
+export interface SensorLiveUpdate {
+  sensorId: string;
+  fieldId: string;
+  farmId: string;
+  name: string;
+  type: string;
+  value: number;
+  unit: string | null;
+  timestamp: string;
 }
 
 // Devices

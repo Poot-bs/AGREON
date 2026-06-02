@@ -65,6 +65,29 @@ enum IrrigationStatus {
   SCHEDULED
 }
 
+enum IrrigationRuleMetric {
+  SOIL_MOISTURE
+  TEMPERATURE
+  HUMIDITY
+}
+
+enum IrrigationRuleOperator {
+  LT
+  LTE
+  GT
+  GTE
+}
+
+enum IrrigationRuleAction {
+  START
+  STOP
+}
+
+enum IrrigationThresholdType {
+  ABSOLUTE
+  TARGET_OFFSET
+}
+
 enum AIInsightType {
   DISEASE
   IRRIGATION
@@ -147,8 +170,9 @@ model Field {
 
   farm        Farm          @relation(fields: [farmId], references: [id], onDelete: Cascade)
   crops       Crop[]
-  sensors     Sensor[]
-  irrigations Irrigation[]
+  sensors         Sensor[]
+  irrigations     Irrigation[]
+  irrigationRules IrrigationRule[]
 
   @@index([farmId])
   @@map("fields")
@@ -209,20 +233,51 @@ model SensorReading {
 // ─── Irrigation ──────────────────────────────────────────────────────────────
 
 model Irrigation {
-  id         String           @id @default(uuid())
-  fieldId    String           @map("field_id")
-  status     IrrigationStatus @default(IDLE)
-  mode       IrrigationMode   @default(AUTO)
-  waterUsage Float            @default(0) @map("water_usage")
-  startedAt  DateTime?        @map("started_at")
-  stoppedAt  DateTime?        @map("stopped_at")
-  createdAt  DateTime         @default(now()) @map("created_at")
-  updatedAt  DateTime         @updatedAt @map("updated_at")
+  id              String           @id @default(uuid())
+  fieldId         String           @map("field_id")
+  name            String?
+  status          IrrigationStatus @default(IDLE)
+  mode            IrrigationMode   @default(AUTO)
+  targetMoisture  Float            @default(60) @map("target_moisture")
+  waterUsage      Float            @default(0) @map("water_usage")
+  startedAt       DateTime?        @map("started_at")
+  stoppedAt       DateTime?        @map("stopped_at")
+  autoStopAt      DateTime?        @map("auto_stop_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
-  field Field @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  field Field            @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  rules IrrigationRule[]
 
   @@index([fieldId])
   @@map("irrigations")
+}
+
+model IrrigationRule {
+  id                String                   @id @default(uuid())
+  fieldId           String                   @map("field_id")
+  irrigationId      String?                  @map("irrigation_id")
+  name              String
+  enabled           Boolean                  @default(true)
+  metric            IrrigationRuleMetric
+  operator          IrrigationRuleOperator
+  thresholdType     IrrigationThresholdType  @default(ABSOLUTE) @map("threshold_type")
+  threshold         Float
+  action            IrrigationRuleAction
+  durationMinutes   Int?                     @map("duration_minutes")
+  conditionLabel    String                   @map("condition_label")
+  actionLabel       String                   @map("action_label")
+  cooldownMinutes   Int                      @default(15) @map("cooldown_minutes")
+  lastTriggeredAt   DateTime?                @map("last_triggered_at")
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  field      Field       @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  irrigation Irrigation? @relation(fields: [irrigationId], references: [id], onDelete: SetNull)
+
+  @@index([fieldId, enabled])
+  @@index([irrigationId])
+  @@map("irrigation_rules")
 }
 
 // ─── AI & Analytics ──────────────────────────────────────────────────────────
